@@ -1,0 +1,15 @@
+enable
+configure terminal
+hostname OOB_MGMT_SWITCH
+no ip domain-lookup
+spanning-tree mode rapid-pvst
+!
+interface range GigabitEthernet0/0 - 3, GigabitEthernet1/0 - 3, GigabitEthernet2/0 - 3, GigabitEthernet3/0 - 3
+ description OOB_MANAGEMENT_FABRIC_PORT
+ switchport mode access
+ switchport access vlan 1
+ spanning-tree portfast
+ no shutdown
+!
+end
+write memory

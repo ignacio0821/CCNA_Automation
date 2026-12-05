@@ -1,0 +1,34 @@
+enable
+configure terminal
+hostname Edge-01
+ip domain-name ccaa.local
+aaa new-model
+aaa authentication login default local
+aaa authorization exec default local
+ipv6 unicast-routing
+username admin privilege 15 secret <LAB_SECRET>
+!
+interface GigabitEthernet1
+ description HOST_BRIDGE_TRANSIT
+ ip address dhcp
+ negotiation auto
+ no shutdown
+!
+interface GigabitEthernet2
+ description OOB_PRODUCTION_BACKBONE
+ ip address 10.255.0.21 255.255.255.0
+ ipv6 address 2001:DB8:CCAA:255::21/64
+ negotiation auto
+ no shutdown
+!
+ip http authentication local
+no ip http server
+ip http secure-server
+restconf
+!
+crypto key generate rsa modulus 3048
+ip ssh version 2
+line vty 0 4
+ transport input ssh
+end
+write memory

@@ -1,0 +1,58 @@
+enable
+configure terminal
+hostname Core-02
+ip domain-name ccaa.local
+aaa new-model
+aaa authentication login default local
+aaa authorization exec default local
+ipv6 unicast-routing
+username admin privilege 15 secret <LAB_SECRET>
+!
+interface GigabitEthernet1
+ description HOST_BRIDGE_TRANSIT
+ ip address dhcp
+ negotiation auto
+ no shutdown
+!
+interface GigabitEthernet2
+ description OOB_PRODUCTION_BACKBONE
+ ip address 10.255.0.12 255.255.255.0
+ ipv6 address 2001:DB8:CCAA:255::12/64
+ negotiation auto
+ no shutdown
+!
+interface GigabitEthernet3
+ description POD1_TRUNK_UPLINK_SW12
+ no shutdown
+interface GigabitEthernet3.10
+ description POD1_VLAN10_CORP_DATA
+ encapsulation dot1Q 10
+ ip address 10.10.10.2 255.255.255.0
+interface GigabitEthernet3.20
+ description POD1_VLAN20_VOICE_MGMT
+ encapsulation dot1Q 20
+ ip address 10.10.20.2 255.255.255.0
+!
+interface GigabitEthernet4
+ description POD2_TRUNK_UPLINK_SW22
+ no shutdown
+interface GigabitEthernet4.10
+ description POD2_VLAN10_CORP_DATA
+ encapsulation dot1Q 10
+ ip address 10.20.10.2 255.255.255.0
+interface GigabitEthernet4.20
+ description POD2_VLAN20_VOICE_MGMT
+ encapsulation dot1Q 20
+ ip address 10.20.20.2 255.255.255.0
+!
+ip http authentication local
+no ip http server
+ip http secure-server
+restconf
+!
+crypto key generate rsa modulus 3048
+ip ssh version 2
+line vty 0 4
+ transport input ssh
+end
+write memory
